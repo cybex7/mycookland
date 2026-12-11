@@ -1,0 +1,6 @@
+{
+  "name": "ماشین نوشین‌پز",
+  "description": "اپلیکیشن مدیریت بهای تمام‌شده، فرمولاسیون و مقیاس‌دهی تولید کارگاه فرآورده‌های پروتئینی، سوسیس و کالباس",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
