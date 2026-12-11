@@ -1,3 +1,10 @@
+/**
+ * Pure financial and batch-scaling calculation engine for Nooshinpaz (نوشین‌پز).
+ *
+ * All pricing math lives exclusively here so Tab 1 (Production Calculator),
+ * Tab 2 (Recipe Builder & List), and Tab 4 (CSV Exports) never drift out of sync.
+ */
+
 import type {
   GlobalSettings,
   MaterialItem,
@@ -7,6 +14,10 @@ import type {
   ScaledLineItem,
 } from '../types';
 
+/**
+ * Normalizes a material's purchase price to its per-unit cost (`packagePrice / packageSize`).
+ * Example: a 5 kg spice bag bought for 500,000 Toman yields 100,000 Toman per 1 kg.
+ */
 export function getMaterialUnitPrice(material: MaterialItem): number {
   if (!material || !Number.isFinite(material.packageSize) || material.packageSize <= 0) {
     return 0;
@@ -17,6 +28,7 @@ export function getMaterialUnitPrice(material: MaterialItem): number {
   return material.packagePrice / material.packageSize;
 }
 
+/** Builds an O(1) lookup map from material ID to live MaterialItem. */
 export function buildMaterialsMap(
   materials: MaterialItem[]
 ): Map<string, MaterialItem> {
@@ -27,6 +39,10 @@ export function buildMaterialsMap(
   return map;
 }
 
+/**
+ * Scales a recipe's line items proportionally by `scaleFactor` using live material prices.
+ * Gracefully flags lines whose referenced material was deleted (`isMissingMaterial: true`).
+ */
 function scaleLineItems(
   items: RecipeLineItem[],
   scaleFactor: number,
@@ -71,6 +87,14 @@ function scaleLineItems(
   });
 }
 
+/**
+ * Computes scaled ingredient requirements, batch totals, overhead, per-kg cost,
+ * selling price, and net profit for a target production weight (`targetYieldKg`).
+ *
+ * Pricing formulas:
+ * - Markup (default): `sellingPricePerKg = costPerKg * (1 + profit% / 100)`
+ * - Margin: `sellingPricePerKg = costPerKg / (1 - min(profit%, 95) / 100)`
+ */
 export function calculateProduction(
   recipe: Recipe,
   targetYieldKg: number,
@@ -94,10 +118,12 @@ export function calculateProduction(
     'production_cost'
   );
 
+  // Direct costs = raw food materials + casings/packaging/labor
   const rawMaterialsCost = ingredientRows.reduce((sum, row) => sum + row.totalCost, 0);
   const additionalCostsTotal = additionalCostRows.reduce((sum, row) => sum + row.totalCost, 0);
   const directCost = rawMaterialsCost + additionalCostsTotal;
 
+  // Resolve effective percentages (recipe-level override vs. GlobalSettings defaults)
   const overheadPercent =
     recipe.overrideMargins && typeof recipe.customOverheadPercent === 'number'
       ? Math.max(0, recipe.customOverheadPercent)
@@ -108,7 +134,7 @@ export function calculateProduction(
       ? Math.max(0, recipe.customProfitPercent)
       : Math.max(0, settings.profitPercent);
 
-  // Guard margin divisor against >= 100%
+  // Guard Margin divisor (`1 - profit/100`) strictly above 0 by clamping at 95%
   const profitPercent =
     settings.pricingMode === 'margin'
       ? Math.min(rawProfitPercent, 95)

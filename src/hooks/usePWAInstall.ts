@@ -1,10 +1,23 @@
+/**
+ * @file Custom React hook encapsulating Progressive Web App install detection.
+ *
+ * Captures Chromium's `beforeinstallprompt` event for native 1-tap installation,
+ * detects standalone mode (already installed), and flags iOS Safari devices so
+ * the UI can show manual "Add to Home Screen" instructions.
+ */
+
 import { useEffect, useState } from 'react';
 
+/** Typed subset of the non-standard Chromium `beforeinstallprompt` DOM event. */
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+/**
+ * Tracks whether the app can be installed as a PWA and exposes an `install()`
+ * trigger for Chromium-based browsers.
+ */
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);

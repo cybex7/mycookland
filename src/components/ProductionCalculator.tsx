@@ -1,3 +1,17 @@
+/**
+ * @file Primary daily workshop tab: Production Calculator & Prep Sheet (`ProductionCalculator`).
+ *
+ * Lets the operator choose a saved recipe, enter a target production yield in kg,
+ * inspect 4 real-time financial KPI cards (final sell price/kg, total cost/kg,
+ * total batch cost, net profit), and switch between two output modes:
+ * - `'full'` — financial sheet showing scaled weights + Toman prices.
+ * - `'staff'` — kitchen prep sheet hiding all monetary values for workshop staff.
+ *
+ * Supports 1-click plain-text clipboard copy (with DOM fallback), print layout,
+ * and UTF-8 BOM CSV export. Column 2 (item name) is intentionally compact with
+ * 2-line wrapping so prices and scaled quantities stay legible on narrow phones.
+ */
+
 import React, { useMemo, useState } from 'react';
 import {
   Check,
@@ -35,6 +49,7 @@ interface ProductionCalculatorProps {
   onSelectRecipe: (id: string) => void;
   targetYieldKg: number;
   onChangeTargetYield: (kg: number) => void;
+  /** Opens the Recipes tab directly in "Create New Recipe" draft mode. */
   onCreateRecipeShortcut: () => void;
   onNotify: (text: string, type?: 'success' | 'info' | 'warning' | 'error') => void;
 }
@@ -50,11 +65,13 @@ export const ProductionCalculator: React.FC<ProductionCalculatorProps> = ({
   onCreateRecipeShortcut,
   onNotify,
 }) => {
+  // Toggle between full financial breakdown ('full') and price-hidden kitchen prep ('staff')
   const [sheetMode, setSheetMode] = useState<PrepSheetMode>('full');
   const [copiedRecently, setCopiedRecently] = useState(false);
 
   const materialsMap = useMemo(() => buildMaterialsMap(materials), [materials]);
 
+  // Fall back safely to the first available recipe if the previously selected ID was deleted
   const activeRecipe = useMemo(() => {
     if (recipes.length === 0) return null;
     return recipes.find((r) => r.id === selectedRecipeId) || recipes[0];
@@ -65,6 +82,7 @@ export const ProductionCalculator: React.FC<ProductionCalculatorProps> = ({
     return calculateProduction(activeRecipe, targetYieldKg, materialsMap, settings);
   }, [activeRecipe, targetYieldKg, materialsMap, settings]);
 
+  // Copy formatted Persian prep sheet to clipboard with legacy textarea fallback for iframes
   const handleCopyPrepList = async () => {
     if (!calculation) return;
     const text = buildPrepListText(calculation, sheetMode);

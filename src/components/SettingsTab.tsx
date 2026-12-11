@@ -1,3 +1,17 @@
+/**
+ * @file Global Workshop Settings, Cloud Sync & Backup Tab (`SettingsTab`).
+ *
+ * Groups all administrative workshop controls:
+ * 1. Global overhead % and profit % defaults plus pricing mode toggle
+ *    (default `'markup'` for direct-to-consumer sales vs `'margin'`), with a
+ *    live 100,000 Toman comparison example so the user immediately sees the
+ *    difference between both formulas.
+ * 2. Personal Google Sheets cloud database card (`GoogleSheetsSyncCard`).
+ * 3. Offline JSON backup/restore (validated via `validateWorkshopData`),
+ *    Persian Excel CSV exports, sample-data reset, PWA install button, and
+ *    reopenable welcome walkthrough trigger.
+ */
+
 import React, { useMemo, useRef, useState } from 'react';
 import {
   BookOpen,
@@ -35,6 +49,7 @@ interface SettingsTabProps {
   onUpdateSettings: (patch: Partial<GlobalSettings>) => void;
   onImportBackup: (restored: WorkshopData) => void;
   onResetToSampleData: () => void;
+  /** Reopens the multi-page `WelcomeGuideModal` on demand. */
   onOpenGuide: () => void;
   onNotify: (text: string, type?: 'success' | 'info' | 'warning' | 'error') => void;
 }
@@ -57,6 +72,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
     [data.materials]
   );
 
+  // Live 100,000 Toman benchmark illustrating Markup vs Margin pricing side-by-side
   const exampleCostPerKg = 100000;
   const effectiveExampleProfit =
     data.settings.pricingMode === 'margin'

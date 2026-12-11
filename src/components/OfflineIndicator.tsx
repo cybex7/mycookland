@@ -1,3 +1,10 @@
+/**
+ * @file Floating amber status pill shown only when the device loses network connectivity.
+ *
+ * Reassures workshop staff that offline calculations and `localStorage` persistence
+ * continue working uninterrupted, and hides automatically when back online (`no-print`).
+ */
+
 import React from 'react';
 import { WifiOff } from 'lucide-react';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';

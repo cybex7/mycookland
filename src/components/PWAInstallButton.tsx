@@ -1,8 +1,18 @@
+/**
+ * @file Cross-platform PWA installation button and iOS Safari guide modal.
+ *
+ * Renders:
+ * - Nothing when already running in standalone/installed mode.
+ * - A direct 1-tap install button on Chromium/Android when `beforeinstallprompt` fires.
+ * - An "Install on iPhone" button with a 3-step Safari Share -> Add to Home Screen modal on iOS.
+ */
+
 import React, { useState } from 'react';
 import { Download, Share, X } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 
 interface PWAInstallButtonProps {
+  /** Compact variant used inside the sticky top header bar. */
   compact?: boolean;
 }
 

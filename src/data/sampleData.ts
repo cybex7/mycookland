@@ -1,11 +1,21 @@
+/**
+ * Default global settings and realistic starter dataset for a Persian protein
+ * and cold cuts production workshop (سوسیس، کالباس و فرآورده‌های پروتئینی).
+ *
+ * Every sample item carries `isSample: true` so the chef can clear demo data
+ * in one click without touching custom materials or formulations they added.
+ */
+
 import type { GlobalSettings, MaterialItem, Recipe, WorkshopData } from '../types';
 
+/** Default workshop pricing parameters: 20% overhead, 25% profit, Markup mode (direct sales). */
 export const DEFAULT_SETTINGS: GlobalSettings = {
   overheadPercent: 20,
   profitPercent: 25,
   pricingMode: 'markup',
 };
 
+/** Pre-populated raw ingredients and side production costs demonstrating package-to-unit pricing. */
 export const SAMPLE_MATERIALS: MaterialItem[] = [
   {
     id: 'mat_chicken_breast',
@@ -135,6 +145,7 @@ export const SAMPLE_MATERIALS: MaterialItem[] = [
   },
 ];
 
+/** Two complete starter formulations ready to test batch scaling on first launch. */
 export const SAMPLE_RECIPES: Recipe[] = [
   {
     id: 'rec_chicken_kalbas_70',
@@ -186,6 +197,7 @@ export const SAMPLE_RECIPES: Recipe[] = [
   },
 ];
 
+/** Returns a deep-cloned initial WorkshopData payload (schema version 2). */
 export function createInitialWorkshopData(): WorkshopData {
   return {
     version: 2,

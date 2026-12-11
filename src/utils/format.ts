@@ -1,7 +1,17 @@
+/**
+ * Persian (fa-IR) locale formatting, numeral conversion, and kitchen-scale
+ * unit presentation helpers.
+ *
+ * Conventions:
+ * - All displayed digits use Persian numerals (`۰-۹`) with `٬` thousands and `٫` decimals.
+ * - All input parsers accept Persian, Arabic-Indic, and Latin digits interchangeably.
+ */
+
 import type { MaterialCategory, UnitType } from '../types';
 
 const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
+/** Persian display labels for every supported measurement unit. */
 export const UNIT_LABELS: Record<UnitType, string> = {
   kg: 'کیلوگرم',
   g: 'گرم',
@@ -10,6 +20,7 @@ export const UNIT_LABELS: Record<UnitType, string> = {
   hour: 'ساعت',
 };
 
+/** Ordered unit choices for `<select>` controls. */
 export const UNIT_OPTIONS: { value: UnitType; label: string }[] = [
   { value: 'kg', label: 'کیلوگرم' },
   { value: 'g', label: 'گرم' },
@@ -18,15 +29,21 @@ export const UNIT_OPTIONS: { value: UnitType; label: string }[] = [
   { value: 'hour', label: 'ساعت' },
 ];
 
+/** Persian display labels for raw ingredients vs. side production costs. */
 export const CATEGORY_LABELS: Record<MaterialCategory, string> = {
   raw_material: 'مواد اولیه',
   production_cost: 'بسته‌بندی و دستمزد',
 };
 
+/** Replaces ASCII digits (`0-9`) with Persian digits (`۰-۹`). */
 export function toPersianDigits(input: string | number): string {
   return String(input).replace(/\d/g, (d) => PERSIAN_DIGITS[Number(d)]);
 }
 
+/**
+ * Normalizes Persian (`۰-۹`), Arabic (`٠-٩`), and localized separators (`٫`, `/`, `٬`)
+ * into a clean ASCII numeric string safe for `Number(...)`.
+ */
 export function toEnglishDigits(input: string): string {
   return input
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
@@ -35,6 +52,7 @@ export function toEnglishDigits(input: string): string {
     .replace(/[٬,،\s]/g, '');
 }
 
+/** Parses user-entered Persian or Latin numeric text into a finite number (defaults to 0). */
 export function parseNumericInput(raw: string): number {
   const normalized = toEnglishDigits(raw.trim());
   if (!normalized || normalized === '.' || normalized === '-') {
@@ -44,6 +62,7 @@ export function parseNumericInput(raw: string): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+/** Formats an integer value with Persian digits and `٬` thousand separators. */
 export function formatPersianInteger(value: number): string {
   if (!Number.isFinite(value)) return '۰';
   const rounded = Math.round(value);
@@ -54,11 +73,13 @@ export function formatPersianInteger(value: number): string {
   return `${sign}${toPersianDigits(absFormatted)}`;
 }
 
+/** Formats a Toman currency value (e.g., `۲۴۰٬۰۰۰ تومان`). */
 export function formatToman(amount: number, includeCurrency = true): string {
   const formatted = formatPersianInteger(amount);
   return includeCurrency ? `${formatted} تومان` : formatted;
 }
 
+/** Formats a decimal number up to `maxDecimals` places using Persian numerals. */
 export function formatPersianNumber(value: number, maxDecimals = 2): string {
   if (!Number.isFinite(value)) return '۰';
   const factor = Math.pow(10, maxDecimals);
@@ -72,6 +93,7 @@ export function formatPersianNumber(value: number, maxDecimals = 2): string {
   return `${sign}${toPersianDigits(formattedInt)}٫${toPersianDigits(decPart)}`;
 }
 
+/** Formats a number with exact fixed decimal places in Persian numerals (e.g., `۱٫۲۰۰`). */
 export function formatFixedPersian(value: number, decimals: number): string {
   if (!Number.isFinite(value)) return '۰';
   const sign = value < 0 ? '−' : '';
@@ -83,6 +105,7 @@ export function formatFixedPersian(value: number, decimals: number): string {
     : `${sign}${toPersianDigits(formattedInt)}`;
 }
 
+/** Formats a percentage with Persian numerals and `%` sign (`۲۰٪`). */
 export function formatPercent(value: number): string {
   return `${formatPersianNumber(value, 1)}٪`;
 }
@@ -154,6 +177,7 @@ export function formatScaledQuantity(
   };
 }
 
+/** Formats an ISO timestamp into Persian Jalali calendar date (`YYYY/MM/DD`). */
 export function formatPersianDate(isoDate: string): string {
   try {
     const date = new Date(isoDate);
@@ -167,6 +191,7 @@ export function formatPersianDate(isoDate: string): string {
   }
 }
 
+/** Generates a lightweight client-side unique identifier with a domain prefix. */
 export function createId(prefix: string): string {
   return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }

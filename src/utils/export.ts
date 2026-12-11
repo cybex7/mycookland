@@ -1,3 +1,10 @@
+/**
+ * Export and sharing utilities:
+ * - RTL plain-text prep list builder for WhatsApp/Telegram (`staff` hides costs; `full` includes pricing)
+ * - Full WorkshopData JSON backup downloader
+ * - UTF-8 BOM (`\uFEFF`) CSV exporters so Persian text opens cleanly in Microsoft Excel
+ */
+
 import type {
   MaterialItem,
   PrepSheetMode,
@@ -16,6 +23,7 @@ import {
   UNIT_LABELS,
 } from './format';
 
+/** Escapes commas, quotes, and newlines per RFC 4180 CSV rules. */
 function escapeCsvCell(value: string | number): string {
   const str = String(value);
   if (/[",\n\r]/.test(str)) {
@@ -24,6 +32,7 @@ function escapeCsvCell(value: string | number): string {
   return str;
 }
 
+/** Triggers a client-side file download from an in-memory Blob without opening popups. */
 function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
@@ -35,6 +44,11 @@ function downloadBlob(blob: Blob, filename: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+/**
+ * Generates a formatted Persian text summary for clipboard sharing.
+ * - `mode === 'staff'`: hides unit prices, totals, and profit margins for kitchen staff
+ * - `mode === 'full'`: includes complete unit costs, overhead, selling price, and profit
+ */
 export function buildPrepListText(
   calc: ProductionCalculation,
   mode: PrepSheetMode

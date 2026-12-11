@@ -1,3 +1,12 @@
+/**
+ * @file Root application shell and central state container for Nooshinpaz (نوشین‌پز).
+ *
+ * Owns the canonical `WorkshopData` React state, syncs every mutation immediately
+ * to `localStorage`, coordinates navigation across the 4 primary tabs
+ * (`calculator`, `recipes`, `materials`, `settings`), manages the first-launch
+ * welcome guide modal, and renders the non-blocking toast stack and offline banner.
+ */
+
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Calculator,
@@ -30,6 +39,7 @@ import { exportWorkshopJson } from './utils/export';
 import { createId } from './utils/format';
 import { loadWorkshopData, saveWorkshopData } from './utils/storage';
 
+/** Top-level navigation definition shared between the desktop header and mobile bottom bar. */
 const NAV_TABS: {
   id: TabId;
   label: string;
@@ -62,8 +72,13 @@ const NAV_TABS: {
   },
 ];
 
+/** localStorage flag marking whether the user has dismissed the initial onboarding guide. */
 const GUIDE_SEEN_KEY = 'nooshinpaz_welcome_guide_seen_v1';
 
+/**
+ * Top-level SPA component orchestrating local persistence, tab routing,
+ * CRUD callbacks, PWA install button placement, and toast feedback.
+ */
 export default function App() {
   const [data, setData] = useState<WorkshopData>(() => loadWorkshopData());
   const [activeTab, setActiveTab] = useState<TabId>('calculator');
@@ -71,6 +86,7 @@ export default function App() {
     () => loadWorkshopData().recipes[0]?.id || ''
   );
   const [targetYieldKg, setTargetYieldKg] = useState<number>(1.2);
+  // Hand-off flag so "Create first recipe" from the Calculator opens RecipesTab directly in draft mode
   const [startNewRecipeOnTab, setStartNewRecipeOnTab] = useState(false);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [showWelcomeGuide, setShowWelcomeGuide] = useState<boolean>(() => {

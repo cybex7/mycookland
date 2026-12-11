@@ -1,3 +1,16 @@
+/**
+ * Lightweight offline Service Worker for Nooshinpaz (نوشین‌پز) PWA.
+ *
+ * Caching strategy:
+ * - Static app shell (`./`, icons, manifest): pre-cached on install + stale-while-revalidate
+ * - Vazirmatn Google Fonts: cache-first in `FONT_CACHE_NAME` for offline Persian legibility
+ * - HTML navigations: network-first with `./index.html` cache fallback
+ *
+ * GitHub Pages rule: all paths are strictly relative (`./`) so the SW works cleanly
+ * under any subpath such as `https://<username>.github.io/<repo>/`.
+ * Bump `CACHE_NAME` whenever shipping breaking static shell updates.
+ */
+
 const CACHE_NAME = 'nooshinpaz-shell-v2';
 const FONT_CACHE_NAME = 'nooshinpaz-fonts-v1';
 

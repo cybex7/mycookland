@@ -1,3 +1,18 @@
+/**
+ * @file Master Raw Materials & Production Costs table (`MaterialsTab`).
+ *
+ * Serves as the single source of truth for unit prices across the entire workshop.
+ * Users enter purchase package size and package price (e.g., 5 kg spice sack or
+ * 50 m casing roll), and the derived unit price (`packagePrice / packageSize`)
+ * propagates immediately to every recipe and calculator output.
+ *
+ * Key UX guarantees:
+ * - Column 2 renders a compact 2-line `<textarea>` so long Persian material names
+ *   wrap cleanly without pushing numeric columns off screen on mobile.
+ * - Deleting an item checks `usageByMaterial` and warns the user via `ConfirmDialog`
+ *   listing every referencing recipe.
+ */
+
 import React, { useMemo, useState } from 'react';
 import { Package, Plus, Search, Trash2, X } from 'lucide-react';
 import type { MaterialCategory, MaterialItem, Recipe, UnitType } from '../types';
@@ -16,6 +31,7 @@ import { NumericInput } from './NumericInput';
 interface MaterialsTabProps {
   materials: MaterialItem[];
   recipes: Recipe[];
+  /** Controls visibility of the one-click "Clear sample data" button. */
   hasSampleData: boolean;
   onAddMaterial: (item: MaterialItem) => void;
   onUpdateMaterial: (id: string, patch: Partial<MaterialItem>) => void;

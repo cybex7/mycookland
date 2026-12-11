@@ -1,3 +1,10 @@
+/**
+ * Versioned browser localStorage persistence and strict runtime schema validation.
+ *
+ * Used both on app startup (offline-first local cache) and when importing user-supplied
+ * JSON backup files in Tab 4 (SettingsTab) so corrupt files can never overwrite state.
+ */
+
 import { createInitialWorkshopData, DEFAULT_SETTINGS } from '../data/sampleData';
 import type {
   MaterialCategory,
@@ -14,6 +21,10 @@ const VALID_UNITS: UnitType[] = ['kg', 'g', 'm', 'count', 'hour'];
 const VALID_CATEGORIES: MaterialCategory[] = ['raw_material', 'production_cost'];
 const VALID_PRICING_MODES: PricingMode[] = ['margin', 'markup'];
 
+/**
+ * Loads persisted WorkshopData from localStorage, applying non-destructive schema
+ * migrations when upgrading older versions (e.g., v1 -> v2 default Markup switch).
+ */
 export function loadWorkshopData(): WorkshopData {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -29,6 +40,7 @@ export function loadWorkshopData(): WorkshopData {
         parsed && typeof parsed === 'object' && typeof parsed.version === 'number'
           ? parsed.version
           : 1;
+      // One-time migration: v1 defaulted to Margin; v2 switches default to Markup without losing user data
       if (rawVersion < 2) {
         const migrated: WorkshopData = {
           ...validated.data,
@@ -44,16 +56,17 @@ export function loadWorkshopData(): WorkshopData {
       return validated.data;
     }
   } catch {
-    // Fall back to initial data if localStorage is unavailable or corrupt
+    // Fall back to starter workshop data if storage is unavailable or corrupted
   }
   return createInitialWorkshopData();
 }
 
+/** Writes the entire WorkshopData snapshot to localStorage. */
 export function saveWorkshopData(data: WorkshopData): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   } catch {
-    // Ignore storage quota errors silently; user also has JSON export
+    // Ignore storage quota errors silently; JSON & Google Sheets backups remain available
   }
 }
 
@@ -63,6 +76,10 @@ export interface ValidationResult {
   error?: string;
 }
 
+/**
+ * Validates and sanitizes an unknown JSON payload into a safe WorkshopData object.
+ * Rejects malformed payloads with a Persian error message for UI alerts.
+ */
 export function validateWorkshopData(input: unknown): ValidationResult {
   if (!input || typeof input !== 'object') {
     return { ok: false, error: 'ساختار فایل پشتیبان نامعتبر است.' };

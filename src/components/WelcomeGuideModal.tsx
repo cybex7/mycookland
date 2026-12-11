@@ -1,3 +1,12 @@
+/**
+ * @file Multi-page Persian onboarding walkthrough modal (`WelcomeGuideModal`).
+ *
+ * Shown automatically on a user's first visit (tracked via `GUIDE_SEEN_KEY` in
+ * `App.tsx`) and reopenable anytime from the Settings tab. Opens with a personal
+ * greeting («خوش اومدی نوشین عزیزم به برنامه نوشین‌پز») and walks through all 5
+ * core capabilities with Next/Previous controls and clickable step indicators.
+ */
+
 import React, { useState } from 'react';
 import {
   Calculator,
@@ -17,6 +26,7 @@ interface WelcomeGuideModalProps {
   onClose: () => void;
 }
 
+/** Content model for a single slide in the onboarding carousel. */
 interface GuideSlide {
   id: string;
   icon: React.FC<{ className?: string }>;
@@ -26,6 +36,7 @@ interface GuideSlide {
   highlight?: string;
 }
 
+/** Ordered walkthrough pages covering welcome, calculator, recipes, materials, settings, and Google Sheets/PWA. */
 const GUIDE_SLIDES: GuideSlide[] = [
   {
     id: 'welcome',

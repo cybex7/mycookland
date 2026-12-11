@@ -1,3 +1,11 @@
+/**
+ * @file Application entry point for Nooshinpaz (نوشین‌پز).
+ *
+ * Mounts the React root and registers the offline-first Service Worker using
+ * relative `./sw.js` and `{ scope: './' }` so the PWA works reliably both at
+ * root URLs and on GitHub Pages project subpaths (e.g., `/mycookland/`).
+ */
+
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';

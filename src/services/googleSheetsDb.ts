@@ -1,3 +1,18 @@
+/**
+ * Per-user Google Sheets personal database adapter (Google Sheets API v4 + Drive API v3).
+ *
+ * Relational 4-tab RTL spreadsheet schema (`نوشین‌پز — دیتابیس کارگاه`):
+ * 1. `مواد_اولیه`   — Raw materials & side costs (normalized package size & price)
+ * 2. `دستور_پخت`   — Recipe headers (name, base yield kg, optional margin overrides)
+ * 3. `اقلام_دستور` — Normalized recipe line items linked by `recipe_id` & `material_id`
+ * 4. `تنظیمات`     — Global overhead %, profit %, pricingMode, schema version, lastSyncedAt
+ *
+ * Design notes:
+ * - Never hardcodes "Sheet1"; always inspects spreadsheet metadata before reading/writing.
+ * - Only non-sensitive spreadsheet metadata (ID, title, URL) is cached in localStorage.
+ * - All mutating operations MUST be gated behind an explicit ConfirmDialog in the UI.
+ */
+
 import { DEFAULT_SETTINGS } from '../data/sampleData';
 import type {
   MaterialCategory,

@@ -1,3 +1,11 @@
+/**
+ * @file Accessible in-app confirmation modal (`ConfirmDialog`).
+ *
+ * Replaces forbidden browser dialogs (`window.confirm` / `window.alert`, which
+ * break inside iframes and feel inconsistent on mobile PWAs) for all destructive
+ * operations, JSON backup restores, and Google Sheets create/push/pull actions.
+ */
+
 import React from 'react';
 import { AlertTriangle, X } from 'lucide-react';
 
@@ -5,9 +13,11 @@ interface ConfirmDialogProps {
   open: boolean;
   title: string;
   description: string;
+  /** Optional bulleted list of affected items (e.g., referencing recipes or sync summary). */
   details?: string[];
   confirmLabel: string;
   cancelLabel?: string;
+  /** `'danger'` uses destructive red styling; `'primary'` uses workshop emerald styling. */
   variant?: 'danger' | 'primary';
   onConfirm: () => void;
   onCancel: () => void;

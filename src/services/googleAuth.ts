@@ -1,3 +1,14 @@
+/**
+ * Client-side Google Workspace OAuth authentication powered by Firebase Auth.
+ *
+ * Security invariants:
+ * 1. Requests minimal least-privilege scopes (`spreadsheets` + `drive.file` only).
+ * 2. Keeps the OAuth access token strictly in memory (`cachedAccessToken`) — NEVER
+ *    persists access tokens to `localStorage` or `sessionStorage`.
+ * 3. Uses popup-based client auth (no server-side redirect flows) so it works
+ *    both on AI Studio preview URLs and static GitHub Pages deployments.
+ */
+
 import { initializeApp } from 'firebase/app';
 import {
   getAuth,
@@ -8,6 +19,7 @@ import {
 } from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
 
+/** Minimal OAuth scopes needed to discover, create, read, and update the user's workshop Sheet. */
 export const SCOPES = [
   'https://www.googleapis.com/auth/spreadsheets',
   'https://www.googleapis.com/auth/drive.file',
@@ -22,11 +34,12 @@ for (const scope of SCOPES) {
 }
 provider.setCustomParameters({ prompt: 'select_account' });
 
-// Track active popup sign-in to avoid clearing token mid-flow
+// Flag prevents onAuthStateChanged from clearing the token while popup login is still resolving
 let isSigningIn = false;
-// Keep OAuth access token strictly in memory (never in localStorage/sessionStorage)
+// In-memory OAuth access token cache (cleared on sign-out or page reload)
 let cachedAccessToken: string | null = null;
 
+/** Subscribes to Firebase auth state and reports whether a valid in-memory OAuth token is available. */
 export const initAuth = (
   onAuthSuccess?: (user: User, token: string) => void,
   onAuthFailure?: (user: User | null) => void

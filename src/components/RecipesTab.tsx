@@ -1,3 +1,18 @@
+/**
+ * @file Recipes management & interactive formulation editor tab (`RecipesTab`).
+ *
+ * Operates in two views:
+ * 1. **Catalog List** — searchable table of all recipes showing live cost/kg,
+ *    sell price/kg, and actions to open in Calculator, duplicate, edit, or delete.
+ * 2. **Draft Editor** — structured form with Section A (raw materials),
+ *    Section B (additional production/labor/packaging costs), optional per-recipe
+ *    overhead & profit overrides, and a live bottom pricing preview bar.
+ *
+ * Column 2 uses a compact 2-line wrapping display overlay paired with a transparent
+ * native `<select>` so long Persian material names remain readable on mobile without
+ * blowing out table width.
+ */
+
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -36,6 +51,7 @@ interface RecipesTabProps {
   recipes: Recipe[];
   materials: MaterialItem[];
   settings: GlobalSettings;
+  /** When `true`, immediately opens a blank draft recipe (used by Calculator empty-state CTA). */
   startInNewMode?: boolean;
   onConsumeStartNewMode?: () => void;
   onSaveRecipe: (recipe: Recipe, isNew: boolean) => void;
@@ -46,6 +62,7 @@ interface RecipesTabProps {
   onNotify: (text: string, type?: 'success' | 'info' | 'warning' | 'error') => void;
 }
 
+/** Builds a clean 10 kg starter recipe draft seeded with current global margins. */
 function createEmptyDraft(settings: GlobalSettings): Recipe {
   return {
     id: createId('rec'),

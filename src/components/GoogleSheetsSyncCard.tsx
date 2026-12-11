@@ -1,3 +1,17 @@
+/**
+ * @file Personal Google Sheets Cloud Database Card (`GoogleSheetsSyncCard`).
+ *
+ * Lets each user connect their own Google account via client-side Firebase Auth
+ * (`spreadsheets` + `drive.file` scopes), auto-discover or create their personal
+ * 4-tab Nooshinpaz spreadsheet, or link an existing spreadsheet by URL/ID.
+ *
+ * Security & UX invariants:
+ * - OAuth access tokens remain strictly in memory (`googleAuth.ts`) and are never
+ *   written to `localStorage`; HTTP 401 responses clear the token and prompt re-auth.
+ * - Every mutating operation (`create`, `push` to Google Sheets, `pull` replacing
+ *   local data) is gated behind an explicit `ConfirmDialog` (`pendingAction`).
+ */
+
 import React, { useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import {
@@ -37,10 +51,12 @@ import { ConfirmDialog } from './ConfirmDialog';
 
 interface GoogleSheetsSyncCardProps {
   data: WorkshopData;
+  /** Replaces local workshop state with data validated and loaded from Google Sheets. */
   onReplaceDataFromSheet: (restored: WorkshopData) => void;
   onNotify: (text: string, type?: 'success' | 'info' | 'warning' | 'error') => void;
 }
 
+/** Pending sheet action awaiting explicit user approval inside `ConfirmDialog`. */
 type PendingAction =
   | { type: 'create' }
   | { type: 'push'; meta: LinkedSheetMeta }
