@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nooshinpaz-shell-v1';
+const CACHE_NAME = 'nooshinpaz-shell-v2';
 const FONT_CACHE_NAME = 'nooshinpaz-fonts-v1';
 
 const APP_SHELL_URLS = [
